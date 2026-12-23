@@ -105,8 +105,20 @@ print(
 )
 PY
 
-# Start the private model backend using the vendor torch/Whisper environment.
-nohup "$PYTHON" -u -m uvicorn model_server:app \
+# faster-whisper for the model server, isolated in .model-deps (does not touch the image's packages).
+# Same engine and settings as the analyzer server, so Vast and server transcripts match.
+MODELDEPS="$ROOT/.model-deps"
+rm -rf "$MODELDEPS"
+mkdir -p "$MODELDEPS"
+"$PYTHON" -m pip install \
+  --disable-pip-version-check \
+  --no-cache-dir \
+  -q \
+  --target "$MODELDEPS" \
+  -r "$ROOT/requirements-model.txt"
+
+# Start the private model backend (faster-whisper; .model-deps first on its path).
+PYTHONPATH="$MODELDEPS${PYTHONPATH:+:$PYTHONPATH}" nohup "$PYTHON" -u -m uvicorn model_server:app \
   --app-dir "$ROOT" --host 127.0.0.1 --port 18000 \
   >>"$LOG" 2>&1 &
 MODEL_PID=$!

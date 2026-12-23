@@ -1,0 +1,6 @@
+# model server only (installed into .model-deps, separate from the image and the PyWorker deps)
+# same versions as the analyzer server's ~/stt-venv (checked 24 Dec 2026)
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+av==15.1.0
+requests
